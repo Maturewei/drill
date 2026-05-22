@@ -1,0 +1,80 @@
+# 目标计数算法配置
+
+##  cooldown_frames: 200         # 同一目标的计数冷却帧数（防止重复计数）
+##  angle_threshold: 15.0        # 方向变化的角度阈值（度），小于此值视为直线运动
+##  window_size: 120             # 运动轨迹分析的时间窗口大小（帧数）
+##  distance_threshold: 50.0     # 最小有效移动距离阈值（像素），低于此值忽略微小移动
+##  history_depth: 3             # 历史轨迹回溯深度（帧数），用于方向判断
+##  min_front_frames: 2          # 正向计数所需的最小连续前向运动帧数
+##  min_back_frames: 0           # 反向计数所需的最小连续后向运动帧数
+##————————————————————————————————————
+#  cooldown_frames: 200
+#  min_consecutive_frames: 2
+#  overlap_threshold: 0.0
+#  displacement_threshold: 10.0
+#  detection_gap_threshold: 15
+#  pole_conf_threshold: 0.6
+#  person_pole_conf_threshold: 0.6
+# 视频边界区域定义（归一化坐标，0.0-1.0范围）
+boundaries:
+  top: 0                    # 顶部边界（画面顶部20%区域）
+  bottom: 1                # 底部边界（画面底部1%区域）
+  left: 0                  # 左侧边界（画面左侧5%区域）
+  right: 1                # 右侧边界（画面右侧5%区域）
+
+# 视频处理参数配置
+videoPro:
+  ENABLE_EXCLUDE_AREA: false   # true-启用排除区域检查，false-禁用
+  MAX_THREADS: 20              # 最大并行处理线程数
+  VIDEO_BUFFERS: 30            # 视频帧缓冲区容量（预加载帧数量）
+  DETECT_INTERVAL: 30          # 目标检测间隔（每N帧执行一次完整检测） 之前30
+  EXCEL_UPDATE_INTERVAL: 10.0   # Excel结果文件更新频率（帧）
+
+# 在config.yaml中添加计数算法参数
+counting:
+#——————————————————————联合计数——————————————————————————————————
+  # 在config.yaml中添加以下配置
+  # 联合计数参数
+  union_window_size: 200
+  union_cooldown_frames: 150
+
+  # 位移法参数（人抱杆位移）
+  displacement:
+    cooldown_frames: 200
+    min_consecutive_frames: 2
+    overlap_threshold: 0.0
+    displacement_threshold: 10.0
+    detection_gap_threshold: 15
+    pole_conf_threshold: 0.5        # 钻杆置信度阈值
+    person_pole_conf_threshold: 0.6 # 人抱杆置信度阈值
+    history_depth: 5
+
+  # 角度法参数
+  angle:
+    cooldown_frames: 200
+    angle_threshold: 10.0
+    window_size: 30
+    distance_threshold: 50.0
+    history_depth: 3
+    min_front_frames: 5
+    min_back_frames: 3
+    conf_threshold: 0.5  # 角度法专用置信度阈值
+
+  union:
+    window_size: 200                    # 窗口大小（帧数）
+    cooldown_frames: 150
+    angle_trigger_window_size: 15         #宽松计数法初始窗口大小为5，可修改
+
+
+ #——————————————————————打分计数——————————————————————————————————
+NewScoringDrillCounter:
+  REVIEW_WINDOW_SIZE: 150 # [可调整] 回溯窗口大小(帧)
+  TOTAL_SCORE_THRESHOLD: 60.0 # [可调整] 总分触发阈值
+  COOLDOWN_FRAMES: 150 # [可调整] 触发后冷却帧数
+  ANGLE_CHANGE_THRESHOLD: 30.0  # [可调整] 角度变化阈值(度)
+  ANGLE_CONFIDENCE_THRESHOLD: 0.6 # [新增] 角度置信度阈值
+  ANGLE_CONFIDENCE_WINDOW:  5  # [可调整] 角度置信度计算窗口大小(帧)
+  IOU_THRESHOLD: 0.0 # [可调整] IOU阈值(>0即为有效)
+  PERSON_POLE_MIN_CONFIDENCE: 0.45  # [可调整] 人抱杆最小置信度
+  POLE_MIN_CONFIDENCE: 0.45  # [可调整] 钻杆最小置信度
+  PERSON_POLE_CONFIDENCE_WINDOW: 5  # [新增] 人抱杆置信度计算窗口大小(帧)
